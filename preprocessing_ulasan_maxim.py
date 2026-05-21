@@ -8,7 +8,7 @@ from Sastrawi.Stemmer.StemmerFactory import StemmerFactory
 # ============================================================
 # 1. LOAD DATA
 # ============================================================
-df = pd.read_csv('ulasan_maxim_full.csv')
+df = pd.read_csv('ulasan_maxim_balanced.csv')
 print(f"Data awal: {df.shape[0]} baris, {df.shape[1]} kolom")
 print(df.head())
 
