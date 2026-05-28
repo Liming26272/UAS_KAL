@@ -5,6 +5,7 @@ import seaborn as sns
 from sklearn.naive_bayes import MultinomialNB
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.model_selection import train_test_split
+from sklearn.model_selection import GridSearchCV
 from sklearn.metrics import (
     classification_report, confusion_matrix,
     accuracy_score, precision_score, recall_score, f1_score
@@ -54,14 +55,39 @@ print(f"\nData training : {X_train.shape[0]} data")
 print(f"Data testing  : {X_test.shape[0]} data")
 
 # ============================================================
-# 5. TRAINING NAIVE BAYES
+# 5. GRIDSEARCHCV (cari alpha terbaik)
 # ============================================================
-model = MultinomialNB(alpha=1.0)  # alpha = laplace smoothing
+from sklearn.model_selection import GridSearchCV
+
+param_grid = {'alpha': [0.01, 0.05, 0.1, 0.5, 1.0, 2.0]}
+grid_search = GridSearchCV(MultinomialNB(), param_grid, cv=5, scoring='accuracy')
+grid_search.fit(X_train, y_train)
+
+print(f"\nAlpha terbaik : {grid_search.best_params_}")
+print(f"Accuracy CV   : {grid_search.best_score_:.4f}")
+
+model = grid_search.best_estimator_
+
+# # ============================================================
+# # 6. TRAINING NAIVE BAYES
+# # ============================================================
+# model = MultinomialNB(alpha=1.0)  # alpha = laplace smoothing
 model.fit(X_train, y_train)
 print("\nModel Naive Bayes selesai dilatih!")
 
 # ============================================================
-# 6. EVALUASI MODEL
+
+# 6. TRAINING SVM
+# ============================================================
+# from sklearn.svm import LinearSVC
+# from sklearn.calibration import CalibratedClassifierCV
+
+# model = CalibratedClassifierCV(LinearSVC(random_state=42, max_iter=2000))
+# model.fit(X_train, y_train)
+# print("\nModel SVM selesai dilatih!")
+# # ============================================================
+
+# 7. EVALUASI MODEL
 # ============================================================
 y_pred = model.predict(X_test)
 
@@ -83,10 +109,10 @@ print("\nClassification Report:")
 print(classification_report(y_test, y_pred, zero_division=0))
 
 # ============================================================
-# 7. CONFUSION MATRIX (VISUALISASI)
+# 8. CONFUSION MATRIX (VISUALISASI)
 # ============================================================
-cm = confusion_matrix(y_test, y_pred, labels=['positif', 'netral', 'negatif'])
-labels = ['Positif', 'Netral', 'Negatif']
+cm = confusion_matrix(y_test, y_pred, labels=['positif','netral','negatif'])
+labels = ['Positif','Netral','Negatif']
 
 plt.figure(figsize=(7, 5))
 sns.heatmap(
@@ -102,7 +128,7 @@ plt.show()
 print("\nConfusion matrix disimpan: confusion_matrix.png")
 
 # ============================================================
-# 8. DISTRIBUSI SENTIMEN (VISUALISASI)
+# 9. DISTRIBUSI SENTIMEN (VISUALISASI)
 # ============================================================
 sentimen_count = df['sentimen'].value_counts()
 warna = ['#4CAF50', '#F44336', '#FF9800']
@@ -111,7 +137,7 @@ plt.figure(figsize=(6, 4))
 bars = plt.bar(sentimen_count.index, sentimen_count.values, color=warna, edgecolor='white')
 for bar, val in zip(bars, sentimen_count.values):
     plt.text(bar.get_x() + bar.get_width()/2, bar.get_height() + 20,
-             str(val), ha='center', fontsize=11, fontweight='bold')
+            str(val), ha='center', fontsize=11, fontweight='bold')
 plt.title('Distribusi Sentimen Ulasan Maxim', fontsize=13)
 plt.xlabel('Kelas Sentimen', fontsize=11)
 plt.ylabel('Jumlah Ulasan', fontsize=11)
@@ -121,7 +147,7 @@ plt.show()
 print("Distribusi sentimen disimpan: distribusi_sentimen.png")
 
 # ============================================================
-# 9. SIMPAN HASIL PREDIKSI
+# 10. SIMPAN HASIL PREDIKSI
 # ============================================================
 df_test = df.iloc[y_test.index].copy()
 df_test['prediksi'] = y_pred
@@ -131,7 +157,7 @@ df_test[['content', 'content_clean', 'sentimen', 'prediksi']].to_csv(
 print("Hasil prediksi disimpan: hasil_prediksi.csv")
 
 # ============================================================
-# 10. COBA PREDIKSI MANUAL
+# 11. COBA PREDIKSI MANUAL
 # ============================================================
 def prediksi_ulasan(teks):
     teks_vec = tfidf.transform([teks])

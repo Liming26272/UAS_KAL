@@ -28,13 +28,11 @@ print(f"\nSetelah hapus kosong: {len(df)} baris")
 # 3. LABELING SENTIMEN (dari score)
 # ============================================================
 def label_sentimen(score):
-    if score >= 4:
+    if score >= 3:
         return 'positif'
-    elif score == 3:
-        return 'netral'
     else:
         return 'negatif'
-
+    
 df['sentimen'] = df['score'].apply(label_sentimen)
 print("\nDistribusi sentimen:")
 print(df['sentimen'].value_counts())
